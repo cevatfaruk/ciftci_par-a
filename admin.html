@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Çiftçi Parça</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <!-- Admin Login -->
+    <div id="adminLogin">
+        <h1>🌾 Admin Panel</h1>
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label>E-posta</label>
+                <input type="email" id="adminEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Şifre</label>
+                <input type="password" id="adminPassword" required>
+            </div>
+            <button type="submit" class="btn">Giriş Yap</button>
+        </form>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel">
+        <div class="admin-header">
+            <div class="admin-header-content">
+                <h1>🌾 Admin Panel</h1>
+                <button id="adminLogoutBtn" class="btn">Çıkış</button>
+            </div>
+        </div>
+
+        <div class="admin-container">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="dashboard">Dashboard</button>
+                <button class="admin-tab" data-tab="users">Kullanıcılar</button>
+                <button class="admin-tab" data-tab="orders">Siparişler</button>
+                <button class="admin-tab" data-tab="products">Ürün Onayları</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content active">
+                <h2>İstatistikler</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="statProducts">0</h3>
+                        <p>Toplam Ürün</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="statUsers">0</h3>
+                        <p>Toplam Kullanıcı</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="statOrders">0</h3>
+                        <p>Toplam Sipariş</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="statRevenue">0,00 ₺</h3>
+                        <p>Toplam Gelir</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="statPending">0</h3>
+                        <p>Onay Bekleyen Ürün</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content">
+                <h2>Kullanıcı Yönetimi</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>İsim</th>
+                            <th>E-posta</th>
+                            <th>Telefon</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersList">
+                        <tr><td colspan="6">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="ordersTab" class="tab-content">
+                <h2>Sipariş Yönetimi</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sipariş ID</th>
+                            <th>Kullanıcı</th>
+                            <th>E-posta</th>
+                            <th>Tutar</th>
+                            <th>Ürün Sayısı</th>
+                            <th>Durum</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <tr><td colspan="7">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="tab-content">
+                <h2>Onay Bekleyen Ürünler</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ürün Adı</th>
+                            <th>Kategori</th>
+                            <th>Fiyat</th>
+                            <th>Satıcı</th>
+                            <th>Tarih</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingProductsList">
+                        <tr><td colspan="6">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

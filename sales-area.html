@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satış Alanı - Çiftçi Parça</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .sales-container {
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+        .add-product-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .user-products-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .user-products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .product-status {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🌾 Çiftçi Parça</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="sepet.html">Sepet</a></li>
+                    <li id="userMenu" style="display: none;">
+                        <span id="userName"></span>
+                        <a href="profil.html">Profil</a>
+                        <a href="sales-area.html">Satış Alanı</a>
+                        <a href="#" onclick="event.preventDefault(); handleLogout()">Çıkış</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="sales-container">
+        <h1>Satış Alanı</h1>
+        <p>Kendi ürünlerinizi ekleyin ve yönetin. Ürünleriniz admin onayından sonra yayınlanacaktır.</p>
+
+        <div class="add-product-section">
+            <h2>Yeni Ürün Ekle</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Ürün Adı *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Kategori *</label>
+                    <select id="productCategory" required>
+                        <option value="">Seçiniz</option>
+                        <option value="tohum">🌱 Tohum</option>
+                        <option value="gubre">🌿 Gübre</option>
+                        <option value="aletler">🪓 Aletler</option>
+                        <option value="sulama">💦 Sulama</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fiyat (₺) *</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Açıklama</label>
+                    <textarea id="productDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Resim Yükle</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <input type="hidden" id="productImageUrl">
+                    <small>JPG, PNG, GIF veya WEBP (max 5MB)</small>
+                </div>
+                <div class="form-group">
+                    <label>Emoji (Resim yoksa)</label>
+                    <input type="text" id="productEmoji" placeholder="🌾" maxlength="2">
+                </div>
+                <button type="submit" class="btn btn-success">Ürün Ekle</button>
+            </form>
+        </div>
+
+        <div class="user-products-section">
+            <h2>Ürünlerim</h2>
+            <div id="userProductsList" class="user-products-grid">
+                <p>Yükleniyor...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ürün Düzenle</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label>Ürün Adı *</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label>Kategori *</label>
+                    <select id="editProductCategory" required>
+                        <option value="tohum">🌱 Tohum</option>
+                        <option value="gubre">🌿 Gübre</option>
+                        <option value="aletler">🪓 Aletler</option>
+                        <option value="sulama">💦 Sulama</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fiyat (₺) *</label>
+                    <input type="number" id="editProductPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Açıklama</label>
+                    <textarea id="editProductDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Resim Yükle</label>
+                    <input type="file" id="editProductImage" accept="image/*">
+                    <input type="hidden" id="editProductImageUrl">
+                    <small>JPG, PNG, GIF veya WEBP (max 5MB)</small>
+                </div>
+                <div class="form-group">
+                    <label>Emoji (Resim yoksa)</label>
+                    <input type="text" id="editProductEmoji" placeholder="🌾" maxlength="2">
+                </div>
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script src="js/sales-area.js"></script>
+    <script>
+        async function handleLogout() {
+            await api.logout();
+            window.location.href = 'index.html';
+        }
+        window.handleLogout = handleLogout;
+    </script>
+</body>
+</html>

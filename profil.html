@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Çiftçi Parça</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .profile-container {
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+        .profile-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        .profile-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .profile-tab.active {
+            color: #4caf50;
+            border-bottom-color: #4caf50;
+        }
+        .profile-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        .order-item {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .order-status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .status-pending { background: #ff9800; color: white; }
+        .status-processing { background: #2196f3; color: white; }
+        .status-shipped { background: #9c27b0; color: white; }
+        .status-delivered { background: #4caf50; color: white; }
+        .status-cancelled { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🌾 Çiftçi Parça</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="sepet.html">Sepet</a></li>
+                    <li id="userMenu" style="display: none;">
+                        <span id="userName"></span>
+                        <a href="profil.html">Profil</a>
+                        <a href="sales-area.html">Satış Alanı</a>
+                        <a href="#" onclick="event.preventDefault(); handleLogout()">Çıkış</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-tabs">
+            <button class="profile-tab active" onclick="switchTab('profile')">Profil Bilgileri</button>
+            <button class="profile-tab" onclick="switchTab('orders')">Siparişlerim</button>
+            <button class="profile-tab" onclick="switchTab('addresses')">Adreslerim</button>
+        </div>
+
+        <div class="profile-content">
+            <!-- Profil Bilgileri -->
+            <div id="profileTab" class="tab-panel active">
+                <h2>Profil Bilgileri</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label>İsim</label>
+                        <input type="text" id="profileName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta</label>
+                        <input type="email" id="profileEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="tel" id="profilePhone">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </form>
+
+                <h3 style="margin-top: 30px;">Şifre Değiştir</h3>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label>Eski Şifre</label>
+                        <input type="password" id="oldPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Yeni Şifre</label>
+                        <input type="password" id="newPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Şifre Değiştir</button>
+                </form>
+            </div>
+
+            <!-- Siparişler -->
+            <div id="ordersTab" class="tab-panel">
+                <h2>Siparişlerim</h2>
+                <div id="ordersList">
+                    <p>Yükleniyor...</p>
+                </div>
+            </div>
+
+            <!-- Adresler -->
+            <div id="addressesTab" class="tab-panel">
+                <h2>Adreslerim</h2>
+                <button class="btn btn-success" onclick="showAddAddressForm()" style="margin-bottom: 20px;">Yeni Adres Ekle</button>
+                <div id="addressesList">
+                    <p>Yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Address Modal -->
+    <div id="addAddressModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yeni Adres Ekle</h2>
+                <span class="close-modal" onclick="closeAddAddressModal()">&times;</span>
+            </div>
+            <form id="addAddressForm">
+                <div class="form-group">
+                    <label>Başlık (örn: Ev, İş)</label>
+                    <input type="text" id="addressTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" id="addressFullName" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="tel" id="addressPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Adres</label>
+                    <textarea id="addressText" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>İl</label>
+                    <input type="text" id="addressCity" required>
+                </div>
+                <div class="form-group">
+                    <label>İlçe</label>
+                    <input type="text" id="addressDistrict" required>
+                </div>
+                <div class="form-group">
+                    <label>Posta Kodu</label>
+                    <input type="text" id="addressPostalCode">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="addressIsDefault"> Varsayılan adres olarak ayarla
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-success">Adres Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script>
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            if (currentUser) {
+                await loadProfile();
+                setupEventListeners();
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        async function checkAuth() {
+            try {
+                const user = await api.checkSession();
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('userName').textContent = user.name;
+                } else {
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('profileForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await updateProfile();
+            });
+
+            document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await changePassword();
+            });
+
+            document.getElementById('addAddressForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await addAddress();
+            });
+        }
+
+        async function loadProfile() {
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profilePhone').value = currentUser.phone || '';
+
+            await loadOrders();
+            await loadAddresses();
+        }
+
+        async function updateProfile() {
+            const name = document.getElementById('profileName').value;
+            const email = document.getElementById('profileEmail').value;
+            const phone = document.getElementById('profilePhone').value;
+
+            try {
+                await api.updateProfile(name, email, phone);
+                alert('Profil güncellendi!');
+                currentUser.name = name;
+                currentUser.email = email;
+                currentUser.phone = phone;
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            try {
+                await api.changePassword(oldPassword, newPassword);
+                alert('Şifre değiştirildi!');
+                document.getElementById('passwordForm').reset();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const result = await api.getOrders(currentUser.id);
+                const orders = result.orders;
+
+                const container = document.getElementById('ordersList');
+                if (orders.length === 0) {
+                    container.innerHTML = '<p>Henüz siparişiniz yok.</p>';
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => {
+                    const statusNames = {
+                        'pending': 'Beklemede',
+                        'processing': 'İşleniyor',
+                        'shipped': 'Kargoda',
+                        'delivered': 'Teslim Edildi',
+                        'cancelled': 'İptal'
+                    };
+
+                    return `
+                        <div class="order-item">
+                            <div class="order-header">
+                                <div>
+                                    <strong>Sipariş #${order.id}</strong>
+                                    <span style="margin-left: 15px;">${formatDate(order.created_at)}</span>
+                                </div>
+                                <span class="order-status status-${order.status}">${statusNames[order.status]}</span>
+                            </div>
+                            <p>Toplam: ${formatPrice(order.total_amount)} | ${order.item_count} ürün</p>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                document.getElementById('ordersList').innerHTML = '<p>Siparişler yüklenemedi.</p>';
+            }
+        }
+
+        async function loadAddresses() {
+            try {
+                const result = await api.getAddresses(currentUser.id);
+                const addresses = result.addresses;
+
+                const container = document.getElementById('addressesList');
+                if (addresses.length === 0) {
+                    container.innerHTML = '<p>Henüz adres eklemediniz.</p>';
+                    return;
+                }
+
+                container.innerHTML = addresses.map(addr => `
+                    <div style="padding: 15px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <strong>${escapeHtml(addr.title)}</strong>
+                            ${addr.is_default ? '<span class="badge badge-success">Varsayılan</span>' : ''}
+                        </div>
+                        <p>${escapeHtml(addr.full_name)}</p>
+                        <p>${escapeHtml(addr.phone)}</p>
+                        <p>${escapeHtml(addr.address)}</p>
+                        <p>${escapeHtml(addr.district)} / ${escapeHtml(addr.city)} ${addr.postal_code ? '(' + addr.postal_code + ')' : ''}</p>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-sm btn-primary" onclick="editAddress(${addr.id})">Düzenle</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteAddress(${addr.id})">Sil</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                document.getElementById('addressesList').innerHTML = '<p>Adresler yüklenemedi.</p>';
+            }
+        }
+
+        function showAddAddressForm() {
+            document.getElementById('addAddressModal').style.display = 'block';
+        }
+
+        function closeAddAddressModal() {
+            document.getElementById('addAddressModal').style.display = 'none';
+            document.getElementById('addAddressForm').reset();
+        }
+
+        async function addAddress() {
+            const addressData = {
+                user_id: currentUser.id,
+                title: document.getElementById('addressTitle').value,
+                full_name: document.getElementById('addressFullName').value,
+                phone: document.getElementById('addressPhone').value,
+                address: document.getElementById('addressText').value,
+                city: document.getElementById('addressCity').value,
+                district: document.getElementById('addressDistrict').value,
+                postal_code: document.getElementById('addressPostalCode').value,
+                is_default: document.getElementById('addressIsDefault').checked ? 1 : 0
+            };
+
+            try {
+                await api.addAddress(addressData);
+                alert('Adres eklendi!');
+                closeAddAddressModal();
+                await loadAddresses();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function deleteAddress(addressId) {
+            if (!confirm('Bu adresi silmek istediğinize emin misiniz?')) {
+                return;
+            }
+
+            try {
+                await api.deleteAddress(addressId);
+                await loadAddresses();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        async function handleLogout() {
+            await api.logout();
+            window.location.href = 'index.html';
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY'
+            }).format(price);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('tr-TR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.switchTab = switchTab;
+        window.showAddAddressForm = showAddAddressForm;
+        window.closeAddAddressModal = closeAddAddressModal;
+        window.deleteAddress = deleteAddress;
+        window.handleLogout = handleLogout;
+    </script>
+</body>
+</html>

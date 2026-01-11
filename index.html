@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Çiftçi Parça - Tarım Ürünleri E-Ticaret</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🌾 Çiftçi Parça</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="sepet.html">Sepet</a></li>
+                    <li id="loginBtn" style="display: block;"><a href="#" onclick="event.preventDefault(); document.getElementById('loginModal').style.display='block'">Giriş Yap</a></li>
+                    <li id="registerBtn" style="display: block;"><a href="#" onclick="event.preventDefault(); document.getElementById('registerModal').style.display='block'">Kayıt Ol</a></li>
+                    <li id="userMenu" style="display: none;">
+                        <span id="userName"></span>
+                        <a href="profil.html">Profil</a>
+                        <a href="sales-area.html">Satış Alanı</a>
+                        <a href="#" onclick="event.preventDefault(); handleLogout()">Çıkış</a>
+                    </li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filters">
+            <div class="category-filters">
+                <button class="category-filter" data-category="">Tümü</button>
+                <button class="category-filter" data-category="tohum">🌱 Tohum</button>
+                <button class="category-filter" data-category="gubre">🌿 Gübre</button>
+                <button class="category-filter" data-category="aletler">🪓 Aletler</button>
+                <button class="category-filter" data-category="sulama">💦 Sulama</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Ürün ara...">
+            </div>
+            <div class="sort-box">
+                <select id="sortSelect">
+                    <option value="created_at_DESC">Yeni → Eski</option>
+                    <option value="created_at_ASC">Eski → Yeni</option>
+                    <option value="price_ASC">Fiyat: Düşük → Yüksek</option>
+                    <option value="price_DESC">Fiyat: Yüksek → Düşük</option>
+                    <option value="name_ASC">İsim: A → Z</option>
+                    <option value="name_DESC">İsim: Z → A</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="productsContainer" class="products-grid">
+            <!-- Ürünler buraya yüklenecek -->
+        </div>
+
+        <div id="pagination" class="pagination">
+            <!-- Pagination buraya yüklenecek -->
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Giriş Yap</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Kayıt Ol</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>İsim</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Şifre (min. 6 karakter)</label>
+                    <input type="password" id="registerPassword" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-success">Kayıt Ol</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

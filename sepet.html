@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepet - Çiftçi Parça</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .cart-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+            align-items: center;
+        }
+        .cart-item-image {
+            width: 100px;
+            height: 100px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cart-item-emoji {
+            font-size: 3rem;
+        }
+        .cart-item-info {
+            flex: 1;
+        }
+        .cart-item-info h3 {
+            margin-bottom: 5px;
+        }
+        .cart-item-price {
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-item-quantity input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .cart-item-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cart-summary {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+        .cart-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .cart-summary-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4caf50;
+        }
+        .checkout-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">🌾 Çiftçi Parça</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="sepet.html">Sepet</a></li>
+                    <li id="loginBtn" style="display: block;"><a href="index.html">Giriş Yap</a></li>
+                    <li id="userMenu" style="display: none;">
+                        <span id="userName"></span>
+                        <a href="profil.html">Profil</a>
+                        <a href="sales-area.html">Satış Alanı</a>
+                        <a href="#" onclick="event.preventDefault(); handleLogout()">Çıkış</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="cart-container">
+        <h1>Sepetim</h1>
+        <div id="cartItems">
+            <p>Yükleniyor...</p>
+        </div>
+        <div id="cartSummary" class="cart-summary" style="display: none;">
+            <div class="cart-summary-row">
+                <span>Toplam:</span>
+                <span id="cartTotal" class="cart-summary-total">0,00 ₺</span>
+            </div>
+            <button class="btn btn-success checkout-btn" onclick="checkout()">Sipariş Ver</button>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script>
+        let currentUser = null;
+        let cartItems = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            if (currentUser) {
+                await loadCart();
+            } else {
+                document.getElementById('cartItems').innerHTML = '<p>Sepete erişmek için giriş yapın. <a href="index.html">Giriş Yap</a></p>';
+            }
+        });
+
+        async function checkAuth() {
+            try {
+                const user = await api.checkSession();
+                if (user) {
+                    currentUser = user;
+                    updateAuthUI();
+                }
+            } catch (error) {
+                console.error('Auth check error:', error);
+            }
+        }
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const userMenu = document.getElementById('userMenu');
+            const userName = document.getElementById('userName');
+
+            if (currentUser) {
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (userMenu) userMenu.style.display = 'block';
+                if (userName) userName.textContent = currentUser.name;
+            }
+        }
+
+        async function loadCart() {
+            try {
+                const result = await api.getCart(currentUser.id);
+                cartItems = result.items;
+                displayCart();
+            } catch (error) {
+                console.error('Load cart error:', error);
+                document.getElementById('cartItems').innerHTML = '<p>Sepet yüklenemedi.</p>';
+            }
+        }
+
+        function displayCart() {
+            const container = document.getElementById('cartItems');
+            const summary = document.getElementById('cartSummary');
+
+            if (cartItems.length === 0) {
+                container.innerHTML = '<p>Sepetiniz boş.</p>';
+                summary.style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = cartItems.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        ${item.is_image && item.image_url 
+                            ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}">`
+                            : `<div class="cart-item-emoji">${item.emoji || '🌾'}</div>`
+                        }
+                    </div>
+                    <div class="cart-item-info">
+                        <h3>${escapeHtml(item.name)}</h3>
+                        <p class="cart-item-price">${formatPrice(item.price)} x ${item.quantity} = ${formatPrice(item.subtotal)}</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="btn btn-sm" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                        <input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${item.id}, this.value)">
+                        <button class="btn btn-sm" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                    <div class="cart-item-actions">
+                        <button class="btn btn-danger btn-sm" onclick="removeFromCart(${item.id})">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cartItems.reduce((sum, item) => sum + item.subtotal, 0);
+            document.getElementById('cartTotal').textContent = formatPrice(total);
+            summary.style.display = 'block';
+        }
+
+        async function updateQuantity(cartId, quantity) {
+            quantity = parseInt(quantity);
+            if (quantity < 1) quantity = 1;
+
+            try {
+                await api.updateCartItem(cartId, quantity);
+                await loadCart();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function removeFromCart(cartId) {
+            if (!confirm('Bu ürünü sepetten çıkarmak istediğinize emin misiniz?')) {
+                return;
+            }
+
+            try {
+                await api.removeFromCart(cartId);
+                await loadCart();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function checkout() {
+            if (cartItems.length === 0) {
+                alert('Sepetiniz boş!');
+                return;
+            }
+
+            if (!confirm('Siparişi tamamlamak istediğinize emin misiniz?')) {
+                return;
+            }
+
+            try {
+                const items = cartItems.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity
+                }));
+
+                const result = await api.createOrder(currentUser.id, items);
+                alert('Sipariş başarıyla oluşturuldu! Sipariş ID: #' + result.order_id);
+                window.location.href = 'profil.html';
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function handleLogout() {
+            await api.logout();
+            currentUser = null;
+            updateAuthUI();
+            window.location.href = 'index.html';
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY'
+            }).format(price);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.updateQuantity = updateQuantity;
+        window.removeFromCart = removeFromCart;
+        window.checkout = checkout;
+        window.handleLogout = handleLogout;
+    </script>
+</body>
+</html>
